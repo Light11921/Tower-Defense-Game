@@ -26,7 +26,6 @@ class Game():
         self.wave_won = False
         self.expansion_mode = False#to start the expansion mode press e
         self.ex_number = 1000
-        self.drag_side = None
         
         self.cam = camera.Camera(self.width,self.height,self.ac_width,self.ac_height)#camera function to control zoming and movng the screen
         
@@ -48,10 +47,7 @@ class Game():
                 self.running = False
             
             elif e.type == pygame.KEYDOWN:
-                print("expansion mode:",self.expansion_mode)
-                expansion_cost_TB = 50#expession cost for bottom and top 
-                expansion_cost_RL = 30#expenssion cost for right and left  
-
+                
                 if e.key == pygame.K_e:
                     self.expansion_mode = not self.expansion_mode
                     #display an entry in the expansion mode
@@ -63,8 +59,7 @@ class Game():
                     if chosen_side:
                         amount = 5
                         tiles_gained = self.land.gain(chosen_side,amount)
-                        print("gian:",tiles_gained,self.ex_number)
-                        print("land l,t,r,b:", self.land.left,self.land.top,self.land.right,self.land.bottom,"i world cols,rowws",self.land.cols,self.land.rows)
+                       
                         if tiles_gained > 0 and self.ex_number >= tiles_gained:
                         
                             self.land.expand(chosen_side,amount)
