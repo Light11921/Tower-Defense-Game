@@ -13,7 +13,9 @@ hud_h = 60
 #here view_w,view_h are the dimesions of the game visble on the window currently
 #-- world_w,world_h are the dimesins of the whole game where everthing is build 
 
-
+TOWERS = {
+    "cannon" : {"w":2,"h":2,"cost": 100,"damage":10,"range":6,"rate": 1.0}
+}
         
 
 

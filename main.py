@@ -4,6 +4,7 @@ import config
 import camera
 import ui
 import territory
+import Towers
 
 class Game():
     def __init__(self):
@@ -16,6 +17,14 @@ class Game():
         self.tiles = config.tiles#per unit block for the game so to divided it properly
         self.hud_h = config.hud_h#height for the extra screen or the menu option other than the game
         self.selected_tile = None
+
+        self.towers = []
+        self.occupied = {}
+        self.selecte_kind = "cannon"
+        self.tower_img = {
+            k: pygame.transform.scale(self.image[k], (s["w"]*self.tiles,s["h"]*self.tiles))
+            for k,s in config.TOWERS.items()
+        }
 
         pygame.init()
         self.running = True#all the events work when it is trure and when its is false then the game stops
@@ -38,11 +47,17 @@ class Game():
         cols = self.ac_width//self.tiles#it is dividing the whole in column so 960/60 which is wider 
         rows = self.ac_height//self.tiles#it is dividing the whole in row hr-- horizontal rows 
         castle_tile = (cols//2,rows//2)#the location at which the main base will be located but in terms of the gird 
+        cx,cy = castle_tile
+        self.blocked = [(cx -1,cy -1),(cx,cy-1),(cx,cy),(cx -1,cy)]
         self.land = territory.Territory(castle_tile,(16,9),cols,rows)
 
         self.overlay = ui.make_overlay(self.image["build_bad"],self.land,self.ac_width,self.ac_height,self.tiles)
 
-        
+    def can_build(self,col,row):
+        return self.land.contains(col,row) and (col,row) not in self.blocked
+
+
+
     def handle_events(self):
         
         for e in pygame.event.get():
