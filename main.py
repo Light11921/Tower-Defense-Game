@@ -14,10 +14,14 @@ class Game():
         self.ac_height = config.height_act#actual world height
         self.fps = config.FPS#fps for the game
         self.tiles = config.tiles#per unit block for the game so to divided it properly
+        self.hud_h = config.hud_h#height for the extra screen or the menu option other than the game
+        self.selected_tile = None
 
         pygame.init()
         self.running = True#all the events work when it is trure and when its is false then the game stops
-        self.screen = pygame.display.set_mode((self.width,self.height))
+        self.screen = pygame.display.set_mode((self.width,self.height + self.hud_h))
+        self.view = self.screen.subsurface((0,0,self.width,self.height))
+        self.font = pygame.font.Font(None,30)
         self.clock = pygame.time.Clock()#maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
         self.image = assets.load_images()#list of all the imgaes just use it like slef.images['name of the file']
 
@@ -68,6 +72,17 @@ class Game():
                             self.overlay = ui.make_overlay(self.image["build_bad"],self.land,self.ac_width,self.ac_height,self.tiles)
 
                             self.expansion_mode = False
+
+            elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+
+                if e.pos[1] < self.height:
+                    wx,wy = self.cam.screen_world(*e.pos)
+                    col,row = int(wx// self.tiles),int(wy//self.tiles)
+                    if 0 <= col < self.land.cols and 0 <= row < self.land.rows:
+                        self.selected_tile = (col,row)
+                    else :
+                        self.selected_tile = None
+                    print("tile:",self.selected_tile)        
             
             self.cam.handle_event(e)
 
@@ -80,10 +95,16 @@ class Game():
         ui.draw_background(self.cam,self.screen,self.world_bg)
         ui.draw_background(self.cam,self.screen,self.overlay)
 
-        if hasattr(self,"selected_tile") and self.selected_tile:
+        # if hasattr(self,"selected_tile") and self.selected_tile:
+        #     col,row = self.selected_tile
+        #     ui.draw_tile_highlight(self.overlay,col,row,self.tiles,color = (225,225,0))
+
+        ui.draw_hud(self.screen,self.font,self.height,self.width,self.hud_h,self.money,self.ex_number,self.expansion_mode)
+
+        if self.selected_tile:
             col,row = self.selected_tile
-            ui.draw_tile_highlight(self.overlay,col,row,self.tiles,color = (225,225,0))
-        
+            ui.draw_tile_highlight(self.cam,self.view,col,row,self.tiles,(225,225,0))
+
         pygame.display.flip()
 
     def run(self):

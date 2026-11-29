@@ -62,6 +62,21 @@ def make_overlay(images,land,world_w,world_h,titles):
 
     return overlay       
 
+def draw_hud(screen,font,y,w,h,money,land_points,expansion_mode):
+    pygame.draw.rect(screen,(25,28,35),(0,y,w,h))
+    pygame.draw.line(screen,(80,85,95),(0,y),(w,y),2)
 
+    text = f"Money : {money}     Land : {land_points}"
+    screen.blit(font.render(text,True, (235,235,235)),(15,y + 18))
 
+    if expansion_mode:
+        msg = "EXPAND : 1 top 2 bottom 3 Right 4 left  (E to close) " 
+        screen.blit(font.render(msg,True, (255,220,60)),(w//2 - 80,y + 18))
 
+def draw_tile_highlight(cam,screen,col,row,tiles,color):
+    sx,sy = cam.world_screen(col*tiles,row*tiles)
+    size = math.ceil(tiles*cam.zoom)
+    fill = pygame.Surface((size,size),pygame.SRCALPHA)
+    fill.fill((*color,90))
+    screen.blit(fill,(sx,sy))
+    pygame.draw.rect(screen,color,(sx,sy,size,size),2)
