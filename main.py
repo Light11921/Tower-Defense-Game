@@ -18,13 +18,7 @@ class Game():
         self.hud_h = config.hud_h#height for the extra screen or the menu option other than the game
         self.selected_tile = None
 
-        self.towers = []
-        self.occupied = {}
-        self.selecte_kind = "cannon"
-        self.tower_img = {
-            k: pygame.transform.scale(self.image[k], (s["w"]*self.tiles,s["h"]*self.tiles))
-            for k,s in config.TOWERS.items()
-        }
+        
 
         pygame.init()
         self.running = True#all the events work when it is trure and when its is false then the game stops
@@ -33,6 +27,14 @@ class Game():
         self.font = pygame.font.Font(None,30)
         self.clock = pygame.time.Clock()#maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
         self.image = assets.load_images()#list of all the imgaes just use it like slef.images['name of the file']
+
+        self.towers = []
+        self.occupied = {}
+        self.selected_kind = "cannon"
+        self.tower_img = {
+            k: pygame.transform.scale(self.image[k], (s["w"]*self.tiles,s["h"]*self.tiles))
+            for k,s in config.TOWERS.items()
+        }
 
         #money and wave update
         self.money = 1000
@@ -54,9 +56,19 @@ class Game():
         self.overlay = ui.make_overlay(self.image["build_bad"],self.land,self.ac_width,self.ac_height,self.tiles)
 
     def can_build(self,col,row):
-        return self.land.contains(col,row) and (col,row) not in self.blocked
+        return (self.land.contains(col,row) and (col,row) not in self.blocked and (col,row) not in self.occupied)
 
+    def can_place(self,col,row,w,h):
+        return all(self.can_build(c,r) for c in range(col,col+w) for r in range(row,row+h))
 
+    def place(self,kind,col,row):
+        s = config.TOWERS[kind]
+        if self.money >= s["cost"] and self.can_place(col,row,s["w"],s['h']):
+            t = Towers.Tower(kind,col,row)
+            self.towers.append(t)
+            for tile in t.tiles():
+                self.occupied[tile] = t
+            self.money -= s["cost"]
 
     def handle_events(self):
         
@@ -95,6 +107,8 @@ class Game():
                     col,row = int(wx// self.tiles),int(wy//self.tiles)
                     if 0 <= col < self.land.cols and 0 <= row < self.land.rows:
                         self.selected_tile = (col,row)
+                        if not self.expansion_mode:
+                            self.place(self.selected_kind,col,row)
                     else :
                         self.selected_tile = None
                     print("tile:",self.selected_tile)        
@@ -119,6 +133,16 @@ class Game():
         if self.selected_tile:
             col,row = self.selected_tile
             ui.draw_tile_highlight(self.cam,self.view,col,row,self.tiles,(225,225,0))
+
+        for t in self.towers:
+            ui.draw_sprite(self.cam,self.view,self.tower_img[t.kind],t.center(self.tiles))
+
+        if self.selected_tile:
+            col,row = self.selected_tile
+            s = config.TOWERS[self.selected_kind]
+            ok = self.can_place(col,row,s["w"],s["h"])
+            color = (60,220,90) if ok else (230,60,60)
+            ui.draw_tile_highlight(self.cam,self.view,col,row,self.tiles,color,s['w'],s['h'])
 
         pygame.display.flip()
 

@@ -73,10 +73,11 @@ def draw_hud(screen,font,y,w,h,money,land_points,expansion_mode):
         msg = "EXPAND : 1 top 2 bottom 3 Right 4 left  (E to close) " 
         screen.blit(font.render(msg,True, (255,220,60)),(w//2 - 80,y + 18))
 
-def draw_tile_highlight(cam,screen,col,row,tiles,color):
+def draw_tile_highlight(cam,screen,col,row,tiles,color,w =1,h =1):
     sx,sy = cam.world_screen(col*tiles,row*tiles)
-    size = math.ceil(tiles*cam.zoom)
-    fill = pygame.Surface((size,size),pygame.SRCALPHA)
+    pw = math.ceil(tiles* w *cam.zoom)
+    ph = math.ceil(tiles*h*cam.zoom)
+    fill = pygame.Surface((pw,ph),pygame.SRCALPHA)
     fill.fill((*color,90))
     screen.blit(fill,(sx,sy))
-    pygame.draw.rect(screen,color,(sx,sy,size,size),2)
+    pygame.draw.rect(screen,color,(sx,sy,pw,ph),2)

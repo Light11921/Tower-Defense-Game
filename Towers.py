@@ -1,3 +1,4 @@
+
 import config
 
 class Tower:

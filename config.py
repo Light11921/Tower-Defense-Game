@@ -17,7 +17,13 @@ TOWERS = {
     "cannon" : {"w":2,"h":2,"cost": 100,"damage":10,"range":6,"rate": 1.0}
 }
         
+ENEMIES = {
+    "grunt": {"hp":30,"speed": 40,"size": 1,"damage":8,"attack_rate":1.0}
 
+}
+
+aggro_tile = 8
+castle_hp = 500
 
 
 
