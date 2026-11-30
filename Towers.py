@@ -10,8 +10,7 @@ class Tower:
         self.w,self.h = stats["w"],stats["h"]
         self.damage = stats["damage"]
         self.range = stats["range"]
-
-        self.range = stats["range"]
+        self.hp = stats['hp']
 
         self.rate = stats["rate"]
 

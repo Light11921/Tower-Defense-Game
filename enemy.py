@@ -9,7 +9,9 @@ class Enemy:
         self.x,self.y = x,y
         self.hp = stats["hp"]
         self.speed = stats['speed']
-
+        self.damage = stats['damage']
+        self.cooldown = 0.0
+        self.attack_rate = stats['attack_rate']
 
     def update(self,dt,target):
 

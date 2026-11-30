@@ -81,3 +81,11 @@ def draw_tile_highlight(cam,screen,col,row,tiles,color,w =1,h =1):
     fill.fill((*color,90))
     screen.blit(fill,(sx,sy))
     pygame.draw.rect(screen,color,(sx,sy,pw,ph),2)
+
+
+def draw_portal(cam, screen, p, tiles):
+    grow = min(1.0, p.age / p.open_time)                 # 0 -> 1 while opening
+    r = max(2, int(tiles * 1.5 * grow * cam.zoom))
+    sx, sy = cam.world_screen(p.x, p.y)
+    pygame.draw.circle(screen, (90, 30, 160), (sx, sy), r)
+    pygame.draw.circle(screen, (200, 120, 255), (sx, sy), r, max(2, r // 5))    

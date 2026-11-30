@@ -5,6 +5,9 @@ import camera
 import ui
 import territory
 import Towers
+import enemy
+import portal
+
 
 class Game():
     def __init__(self):
@@ -28,12 +31,26 @@ class Game():
         self.clock = pygame.time.Clock()#maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
         self.image = assets.load_images()#list of all the imgaes just use it like slef.images['name of the file']
 
+        cols = self.ac_width//self.tiles#it is dividing the whole in column so 960/60 which is wider 
+        rows = self.ac_height//self.tiles#it is dividing the whole in row hr-- horizontal rows 
+        castle_tile = (cols//2,rows//2)#the location at which the main base will be located but in terms of the gird 
+        cx,cy = castle_tile
+        self.blocked = [(cx -1,cy -1),(cx,cy-1),(cx,cy),(cx -1,cy)]
+        self.land = territory.Territory(castle_tile,(16,9),cols,rows)
+
         self.towers = []
         self.occupied = {}
         self.selected_kind = "cannon"
         self.tower_img = {
             k: pygame.transform.scale(self.image[k], (s["w"]*self.tiles,s["h"]*self.tiles))
             for k,s in config.TOWERS.items()
+        }
+
+        self.enemies = []
+        self.castle_pos = (castle_tile[0] * self.tiles, castle_tile[1] * self.tiles)
+        self.enemy_imgs = {
+            k: pygame.transform.scale(self.image[k], (s["size"] * self.tiles, s["size"] * self.tiles))
+            for k, s in config.ENEMIES.items()
         }
 
         #money and wave update
@@ -46,14 +63,14 @@ class Game():
         
         self.world_bg = ui.build_world(self.image,self.ac_width,self.ac_height,self.tiles)#world backgound the green pathes of land
 
-        cols = self.ac_width//self.tiles#it is dividing the whole in column so 960/60 which is wider 
-        rows = self.ac_height//self.tiles#it is dividing the whole in row hr-- horizontal rows 
-        castle_tile = (cols//2,rows//2)#the location at which the main base will be located but in terms of the gird 
-        cx,cy = castle_tile
-        self.blocked = [(cx -1,cy -1),(cx,cy-1),(cx,cy),(cx -1,cy)]
-        self.land = territory.Territory(castle_tile,(16,9),cols,rows)
+        
 
         self.overlay = ui.make_overlay(self.image["build_bad"],self.land,self.ac_width,self.ac_height,self.tiles)
+
+        self.portal = None
+        self.wave = 0
+        self.wave_active = False
+        self.castle_hp = config.castle_hp
 
     def can_build(self,col,row):
         return (self.land.contains(col,row) and (col,row) not in self.blocked and (col,row) not in self.occupied)
@@ -113,11 +130,65 @@ class Game():
                         self.selected_tile = None
                     print("tile:",self.selected_tile)        
             
+            elif e.type == pygame.K_n and not self.wave_active:
+                x,y = self.spawn_point()
+                self.portal = portal.Portal(x,y,"grunt",4+2*self.wave)
+                self.wave_active = True
+            
             self.cam.handle_event(e)
 
 
+    def pick_target(self,en):
+
+        best,best_d = None,config.aggro_tile * self.tiles
+        for t in self.towers:
+            d = en.distance_to(t.center(self.tiles))
+            if d < best_d :
+                best,best_d = t,d
+        return best
+
+    def destroy_tower(self,t):
+        self.towers.remove(t)
+        for tile in t.tiles():
+            self.occupied.pop(tile,None)
+    
+
     def update(self,dt):
         self.cam.update(dt)
+
+        if self.portal:
+            if self.portal.update(dt):
+                self.enemies.append(enemy.Enemy(self.portal.kind, self.portal.x, self.portal.y))
+            if self.portal.done:
+                self.portal = None
+
+    # enemies move and attack
+        for en in self.enemies:
+            t = self.pick_target(en)
+            if t:
+                pos = t.center(self.tiles)
+                reach = (max(t.w, t.h) / 2 + 1) * self.tiles
+            else:
+                pos = self.castle_pos
+                reach = 1.5 * self.tiles
+            if en.distance_to(pos) > reach:
+                en.update(dt, pos)
+            else:
+                en.cooldown -= dt
+                if en.cooldown <= 0:
+                    en.cooldown = en.attack_rate
+                    if t:
+                        t.hp -= en.damage
+                        if t.hp <= 0:
+                            self.destroy_tower(t)
+                    else:
+                        self.castle_hp -= en.damage
+
+        # wave finished: the portal is gone and no enemies are left
+        if self.wave_active and not self.portal and not self.enemies:
+            self.wave_active = False
+            self.wave += 1
+            self.ex_number += config.wave_expansions   
 
     def draw(self):
         self.screen.fill((0,0,0))
@@ -144,6 +215,8 @@ class Game():
             color = (60,220,90) if ok else (230,60,60)
             ui.draw_tile_highlight(self.cam,self.view,col,row,self.tiles,color,s['w'],s['h'])
 
+        if self.portal:
+            ui.draw_portal(self.cam,self.view,self.portal,self.tiles)
         pygame.display.flip()
 
     def run(self):
