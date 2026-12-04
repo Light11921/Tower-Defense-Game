@@ -5,8 +5,9 @@ import config
 class Enemy:
     def __init__(self,kind,x,y):
         stats = config.ENEMIES[kind]
-        self.kind = kind
+        self.kind = kind#there are several kind of enemy 
         self.x,self.y = x,y
+        #stats section
         self.hp = stats["hp"]
         self.speed = stats['speed']
         self.damage = stats['damage']
