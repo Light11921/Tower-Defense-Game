@@ -7,7 +7,7 @@ import territory
 import Towers
 import enemy
 import portal
-
+import random
 
 class Game():
     def __init__(self):
@@ -87,6 +87,22 @@ class Game():
                 self.occupied[tile] = t
             self.money -= s["cost"]
 
+    def spawn_point(self):
+        d = random.randint(20,30)
+        side = random.choice(["top",'bottom','left','right'])
+        l = self.land
+        if side == 'top':
+            col, row = random.randint(l.left,l.right),l.top - d
+        elif side == 'bottom':
+            col, row = random.randint(l.left,l.right),l.bottom - d
+        elif side == 'left':
+            col, row = l.left - d,random.randint(l.top,l.bottom)
+        else:
+            col, row = l.right - d,random.randint(l.top,l.bottom)
+        col = min(max(col,0),self.land.cols - 1)
+        row = min(max(row,0),self.land.rows - 1)
+        return (col + 0.5)*self.tiles,(row*0.5)*self.tiles
+    
     def handle_events(self):
         
         for e in pygame.event.get():
@@ -99,6 +115,15 @@ class Game():
                 if e.key == pygame.K_e:
                     self.expansion_mode = not self.expansion_mode
                     #display an entry in the expansion mode
+                
+                elif e.key == pygame.K_n and not self.wave_active:
+                    x,y = self.spawn_point()
+                    self.portal = portal.Portal(x,y,"grunt",4+2*self.wave)
+                    self.wave_active = True
+
+                elif e.key == pygame.K_k:
+                    self.enemies.clear()
+                
                 elif self.expansion_mode:
                     sides = {pygame.K_1: "top",pygame.K_2:"bottom",pygame.K_3:"right",pygame.K_4:"left"}
                     chosen_side = sides.get(e.key) 
@@ -129,11 +154,6 @@ class Game():
                     else :
                         self.selected_tile = None
                     print("tile:",self.selected_tile)        
-            
-            elif e.type == pygame.K_n and not self.wave_active:
-                x,y = self.spawn_point()
-                self.portal = portal.Portal(x,y,"grunt",4+2*self.wave)
-                self.wave_active = True
             
             self.cam.handle_event(e)
 
