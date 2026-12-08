@@ -10,6 +10,7 @@ FPS = 60
 tiles = 30 # -- It is the sall block which divided the eniter screen in block of dimension 30x30 for now it is for grasses 
 hud_h = 60
 
+
 #here view_w,view_h are the dimesions of the game visble on the window currently
 #-- world_w,world_h are the dimesins of the whole game where everthing is build 
 
@@ -27,7 +28,8 @@ ENEMIES = {
 
 aggro_tile = 8
 castle_hp = 500
-
+portal_min = 8
+portal_max = 12
 
 
 

@@ -91,20 +91,30 @@ class Game():
             self.money -= s["cost"]
 
     def spawn_point(self):
-        d = random.randint(0,3)
-        side = random.choice(["top",'bottom','left','right'])
-        l = self.land
-        if side == 'top':
-            col, row = random.randint(l.left,l.right),l.top - d
-        elif side == 'bottom':
-            col, row = random.randint(l.left,l.right),l.bottom - d
-        elif side == 'left':
-            col, row = l.left - d,random.randint(l.top,l.bottom)
+        L = self.land
+        rooms = {"top": L.top, "bottom": L.rows - 1 - L.bottom,
+        "left": L.left, "right": L.cols - 1 - L.right}
+
+        sides = [s for s, r in rooms.items() if r >= config.portal_min]
+        if not sides:
+            sides = [s for s, r in rooms.items() if r >= 1]
+        if not sides:
+            return None                                  # the land fills the whole world
+
+        side = random.choice(sides)
+        room = rooms[side]
+        d = random.randint(min(config.portal_min, room), min(config.portal_max, room))
+
+        if side == "top":
+            col, row = random.randint(L.left, L.right), L.top - d
+        elif side == "bottom":
+            col, row = random.randint(L.left, L.right), L.bottom + d
+        elif side == "left":
+            col, row = L.left - d, random.randint(L.top, L.bottom)
         else:
-            col, row = l.right - d,random.randint(l.top,l.bottom)
-        col = min(max(col,0),self.land.cols - 1)
-        row = min(max(row,0),self.land.rows - 1)
-        return (col + 0.5)*self.tiles,(row*0.5)*self.tiles
+            col, row = L.right + d, random.randint(L.top, L.bottom)
+
+        return (col + 0.5) * self.tiles, (row + 0.5) * self.tiles
     
     def handle_events(self):
         
@@ -120,9 +130,10 @@ class Game():
                     #display an entry in the expansion mode
                 
                 elif e.key == pygame.K_n and not self.wave_active:
-                    x,y = self.spawn_point()
-                    self.portal = portal.Portal(x,y,"grunt",4+2*self.wave)
-                    self.wave_active = True
+                    p = self.spawn_point()
+                    if p:
+                        self.portal = portal.Portal(p[0],p[1],"grunt",4 + 2*self.wave)
+                        self.wave_active = True
 
                 elif e.key == pygame.K_k:
                     self.enemies.clear()
@@ -242,10 +253,6 @@ class Game():
         self.screen.fill((0,0,0))
         ui.draw_background(self.cam,self.screen,self.world_bg)
         ui.draw_background(self.cam,self.screen,self.overlay)
-
-        # if hasattr(self,"selected_tile") and self.selected_tile:
-        #     col,row = self.selected_tile
-        #     ui.draw_tile_highlight(self.overlay,col,row,self.tiles,color = (225,225,0))
 
         ui.draw_hud(self.screen,self.font,self.height,self.width,self.hud_h,self.money,self.ex_number,self.expansion_mode)
 
