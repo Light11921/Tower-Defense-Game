@@ -20,7 +20,7 @@ TOWERS = {
 waveland = 300
 
 ENEMIES = {
-    "grunt": {"hp":30,"speed": 40,"size": 1,"damage":8,"attack_rate":1.0}
+    "grunt": {"hp":30,"speed": 40,"size": 1,"damage":8,"attack_rate":1.0,"reward":10}
 
 }
 
