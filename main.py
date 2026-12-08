@@ -8,6 +8,7 @@ import Towers
 import enemy
 import portal
 import random
+import bullet
 
 class Game():
     def __init__(self):
@@ -30,6 +31,8 @@ class Game():
         self.font = pygame.font.Font(None,30)
         self.clock = pygame.time.Clock()#maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
         self.image = assets.load_images()#list of all the imgaes just use it like slef.images['name of the file']
+
+        self.bullets = []
 
         cols = self.ac_width//self.tiles#it is dividing the whole in column so 960/60 which is wider 
         rows = self.ac_height//self.tiles#it is dividing the whole in row hr-- horizontal rows 
@@ -59,7 +62,7 @@ class Game():
         self.expansion_mode = False#to start the expansion mode press e
         self.ex_number = 1000
         
-        self.cam = camera.Camera(self.width,self.height,self.ac_width,self.ac_height)#camera function to control zoming and movng the screen
+        self.cam = camera.Camera(self.width,self.height,self.ac_width,self.ac_height,zoom_min = 0.15)#camera function to control zoming and movng the screen
         
         self.world_bg = ui.build_world(self.image,self.ac_width,self.ac_height,self.tiles)#world backgound the green pathes of land
 
@@ -88,7 +91,7 @@ class Game():
             self.money -= s["cost"]
 
     def spawn_point(self):
-        d = random.randint(20,30)
+        d = random.randint(0,3)
         side = random.choice(["top",'bottom','left','right'])
         l = self.land
         if side == 'top':
@@ -182,7 +185,32 @@ class Game():
             if self.portal.done:
                 self.portal = None
 
-    # enemies move and attack
+        for t in self.towers:
+            t.cooldown = max(t.cooldown - dt,0)
+            if t.cooldown > 0 :
+                continue
+            c = t.center(self.tiles)
+            target,best = None,t.range*self.tiles
+
+            for en in self.enemies:
+                d = en.distance_to(c)
+                if d <= best:
+                    target,best = en, d
+            if target:
+                t.cooldown = t.rate
+                self.bullets.append(bullet.Bullet)        
+              # enemies move and attack
+        for b in self.bullets:
+            b.update(dt)
+            if b.hit :
+                b.target.hp -= b.damage
+        self.bullets = [b for b in self.bullets if not b.hit and b.target.hp > 0]
+
+        for en in self.enemies:
+            if en.hp <= 0:
+                self.money += config.ENEMIES[en.kind]["rewards"]
+        self.enemies = [en for en in self.enemies if en.hp > 0 ]
+        
         for en in self.enemies:
             t = self.pick_target(en)
             if t:
@@ -228,6 +256,19 @@ class Game():
         for t in self.towers:
             ui.draw_sprite(self.cam,self.view,self.tower_img[t.kind],t.center(self.tiles))
 
+        for b in self.bullets:
+            ui.draw_sprite(self.cam,self.view,self.image["bullet_"+ b.kind],(b.x,b.y))
+        
+        for en in self.enemies:
+            ui.draw_sprite(self.cam,self.view,self.enemy_imgs[en.kind],(en.x,en.y))
+
+        for en in self.enemies:
+            ui.drawing_bar(self.cam, self.view, en.x, en.y - self.tiles * 0.8, self.tiles, en.hp / en.max_hp)
+        
+        for t in self.towers:
+            cx, cy = t.center(self.tiles)
+            ui.drawing_bar(self.cam, self.view, cx, cy - t.h * self.tiles / 2 - 8, t.w * self.tiles, t.hp / t.max_hp)    
+
         if self.selected_tile:
             col,row = self.selected_tile
             s = config.TOWERS[self.selected_kind]
@@ -237,6 +278,7 @@ class Game():
 
         if self.portal:
             ui.draw_portal(self.cam,self.view,self.portal,self.tiles)
+        
         pygame.display.flip()
 
     def run(self):

@@ -13,6 +13,7 @@ class Enemy:
         self.damage = stats['damage']
         self.cooldown = 0.0
         self.attack_rate = stats['attack_rate']
+        self.max_hp = self.hp
 
     def update(self,dt,target):
 

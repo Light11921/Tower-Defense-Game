@@ -11,7 +11,7 @@ class Tower:
         self.damage = stats["damage"]
         self.range = stats["range"]
         self.hp = stats['hp']
-
+        self.max_hp = self.hp
         self.rate = stats["rate"]
 
         self.cooldown = 0.0

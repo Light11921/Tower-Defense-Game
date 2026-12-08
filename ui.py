@@ -89,3 +89,11 @@ def draw_portal(cam, screen, p, tiles):
     sx, sy = cam.world_screen(p.x, p.y)
     pygame.draw.circle(screen, (90, 30, 160), (sx, sy), r)
     pygame.draw.circle(screen, (200, 120, 255), (sx, sy), r, max(2, r // 5))    
+
+def drawing_bar(cam,screen,wx,wy,w_px,frac):
+    sx,sy = cam.world_screen(wx,wy)
+    w = max(4,int(w_px*cam.zoom))
+    h = max(2,int(4*cam.zoom))
+    pygame.draw.rect(screen,(70,10,10),(sx - w/2,sy,w,h))
+    pygame.draw.rect(screen,(70,220,90),(sx - w/2,sy,w*max(frac,0),h))
+
