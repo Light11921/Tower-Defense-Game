@@ -198,7 +198,7 @@ class Game():
                     target,best = en, d
             if target:
                 t.cooldown = t.rate
-                self.bullets.append(bullet.Bullet)        
+                self.bullets.append(bullet.Bullet(t.kind,c[0],target,t.damage))        
               # enemies move and attack
         for b in self.bullets:
             b.update(dt)
