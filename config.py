@@ -18,6 +18,7 @@ TOWERS = {
 }
 
 waveland = 300
+moneykill = 1000
 
 ENEMIES = {
     "grunt": {"hp":30,"speed": 40,"size": 1,"damage":8,"attack_rate":1.0,"reward":10}

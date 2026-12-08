@@ -237,7 +237,7 @@ class Game():
             self.wave_active = False
             self.wave += 1
             self.ex_number += config.waveland   
-
+            self.money += config.moneykill
     def draw(self):
         self.screen.fill((0,0,0))
         ui.draw_background(self.cam,self.screen,self.world_bg)
