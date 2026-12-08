@@ -198,7 +198,7 @@ class Game():
                     target,best = en, d
             if target:
                 t.cooldown = t.rate
-                self.bullets.append(bullet.Bullet(t.kind,c[0],target,t.damage))        
+                self.bullets.append(bullet.Bullet(t.kind,c[0],c[1],target,t.damage))        
               # enemies move and attack
         for b in self.bullets:
             b.update(dt)
@@ -208,7 +208,7 @@ class Game():
 
         for en in self.enemies:
             if en.hp <= 0:
-                self.money += config.ENEMIES[en.kind]["rewards"]
+                self.money += config.ENEMIES[en.kind]["reward"]
         self.enemies = [en for en in self.enemies if en.hp > 0 ]
         
         for en in self.enemies:
@@ -236,7 +236,7 @@ class Game():
         if self.wave_active and not self.portal and not self.enemies:
             self.wave_active = False
             self.wave += 1
-            self.ex_number += config.wave_expansions   
+            self.ex_number += config.waveland   
 
     def draw(self):
         self.screen.fill((0,0,0))
