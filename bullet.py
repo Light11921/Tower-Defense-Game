@@ -22,4 +22,8 @@ class Bullet:
         else:
             self.x += dx / dist * step
             self.y += dy / dist * step
- 
+
+
+
+
+
