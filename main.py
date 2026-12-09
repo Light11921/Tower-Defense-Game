@@ -32,12 +32,12 @@ class Game():
         self.clock = pygame.time.Clock()#maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
         self.image = assets.load_images()#list of all the imgaes just use it like slef.images['name of the file']
 
-        self.bullets = []
+        self.bullets = []#type of bullet 
 
         cols = self.ac_width//self.tiles#it is dividing the whole in column so 960/60 which is wider 
         rows = self.ac_height//self.tiles#it is dividing the whole in row hr-- horizontal rows 
         castle_tile = (cols//2,rows//2)#the location at which the main base will be located but in terms of the gird 
-        cx,cy = castle_tile
+        cx,cy = castle_tile#location of castle
         self.blocked = [(cx -1,cy -1),(cx,cy-1),(cx,cy),(cx -1,cy)]
         self.land = territory.Territory(castle_tile,(16,9),cols,rows)
 
