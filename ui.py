@@ -79,11 +79,11 @@ def make_overlay(images, land, world_w, world_h, titles):
     return overlay
 
 
-def draw_hud(screen, font, y, w, h, money, land_points, expansion_mode):
+def draw_hud(screen, font, y, w, h, money, land_points, wave, expansion_mode):
     pygame.draw.rect(screen, (25, 28, 35), (0, y, w, h))
     pygame.draw.line(screen, (80, 85, 95), (0, y), (w, y), 2)
 
-    text = f"Money : {money}     Land : {land_points}"
+    text = f"Money : {money}     Land : {land_points}      Wave : {wave}"
     screen.blit(font.render(text, True, (235, 235, 235)), (15, y + 18))
 
     if expansion_mode:
@@ -105,9 +105,16 @@ def draw_portal(cam, screen, p, tiles, imgs):
     grow = min(1.0, p.age / p.open_time)  # 0 -> 1 while opening
     r = max(2, int(tiles * 3 * grow * cam.zoom))
     sx, sy = cam.world_screen(p.x, p.y)
-    portal_scale = pygame.transform.smoothscale(imgs, (r, r))
-    rect = portal_scale.get_rect(center=(sx, sy))
-    screen.blit(portal_scale, rect)
+    img = pygame.transform.rotate(
+        imgs, p.age * 90
+    )  # -- it rotates and make a wobble feature so the portsl loos real
+    portal_scale = pygame.transform.smoothscale(
+        img, (r, r)
+    )  # -- this adds the growwing feautre of the portal smoothscale paramter -- size
+    rect = portal_scale.get_rect(center=(sx, sy))  # -- keeping the portal at the center
+    screen.blit(
+        portal_scale, rect
+    )  # -- it adds the portal to the surface main function in this
 
 
 def drawing_bar(cam, screen, wx, wy, w_px, frac):

@@ -334,6 +334,7 @@ class Game:
             self.hud_h,
             self.money,
             self.ex_number,
+            self.wave,
             self.expansion_mode,
         )
 
