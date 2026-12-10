@@ -1,7 +1,10 @@
 import math
 import random
+from pydoc import render_doc
 
 import pygame
+
+import config
 
 # config,height,width are the diesion of the screen of the game window
 # backimage is the grass image in in the samller scale usign transform and scale function we have changed
@@ -79,16 +82,31 @@ def make_overlay(images, land, world_w, world_h, titles):
     return overlay
 
 
-def draw_hud(screen, font, y, w, h, money, land_points, wave, expansion_mode):
+def draw_hud(
+    screen, font, y, w, h, money, land_points, wave, expansion_mode, base_hp, base_max
+):
     pygame.draw.rect(screen, (25, 28, 35), (0, y, w, h))
     pygame.draw.line(screen, (80, 85, 95), (0, y), (w, y), 2)
 
-    text = f"Money : {money}     Land : {land_points}      Wave : {wave}"
-    screen.blit(font.render(text, True, (235, 235, 235)), (15, y + 18))
+    white = (235, 235, 235)
+    parts = [
+        (f"Money : {money}", white),
+        (f"Land : {land_points}", white),
+        (f"Wave : {wave}", white),
+        (f"Base_HP : {max(base_hp, 0)}", hp_color(base_hp / base_max)),
+    ]
+    x = 15
+    for text, color in parts:
+        surf = font.render(text, True, color)
+        screen.blit(surf, (x, y + 18))
+        x += (
+            surf.get_width() + 30
+        )  # -- gap btw every each information showwn in the hud
 
     if expansion_mode:
-        msg = "EXPAND : 1 top 2 bottom 3 Right 4 left  (E to close) "
-        screen.blit(font.render(msg, True, (255, 220, 60)), (w // 2 - 80, y + 18))
+        msg = "EXPAND : 1 top 2 bottom 3 Right 4 left "
+        sur1 = font.render(msg, True, (225, 225, 225))
+        screen.blit(sur1, (w - sur1.get_width() - 15, y + 62))
 
 
 def draw_tile_highlight(cam, screen, col, row, tiles, color, w=1, h=1):
@@ -139,3 +157,11 @@ def draw_bar_tower(screen, font, rects, imgs, towers, selected, money):
         screen.blit(label, (r.centerx - label.get_width() // 2, r.bottom - 17))
         if kind == selected:
             pygame.draw.rect(screen, (250, 225, 60), r, 3, border_radius=6)
+
+
+def hp_color(frac):
+    if frac > 0.6:
+        return (70, 220, 90)
+    if frac > 0.3:
+        return (250, 205, 60)
+    return (235, 70, 70)
