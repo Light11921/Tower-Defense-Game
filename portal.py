@@ -3,7 +3,7 @@ import config
 
 class Portal:
     def __init__(self, x, y, kind, count, open_time=2.0, interval=0.6):
-        stats = config.ENEMIES[kind]
+        # stats = config.ENEMIES[kind]
         self.x, self.y = x, y
         self.kind = kind
 

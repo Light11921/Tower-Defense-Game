@@ -1,10 +1,7 @@
 import math
 import random
-from operator import truediv
 
 import pygame
-
-import assets
 
 # config,height,width are the diesion of the screen of the game window
 # backimage is the grass image in in the samller scale usign transform and scale function we have changed
@@ -104,12 +101,13 @@ def draw_tile_highlight(cam, screen, col, row, tiles, color, w=1, h=1):
     pygame.draw.rect(screen, color, (sx, sy, pw, ph), 2)
 
 
-def draw_portal(cam, screen, p, tiles):
+def draw_portal(cam, screen, p, tiles, imgs):
     grow = min(1.0, p.age / p.open_time)  # 0 -> 1 while opening
-    r = max(2, int(tiles * 1.5 * grow * cam.zoom))
+    r = max(2, int(tiles * 3 * grow * cam.zoom))
     sx, sy = cam.world_screen(p.x, p.y)
-    pygame.draw.circle(screen, (90, 30, 160), (sx, sy), r)
-    pygame.draw.circle(screen, (200, 120, 255), (sx, sy), r, max(2, r // 5))
+    portal_scale = pygame.transform.smoothscale(imgs, (r, r))
+    rect = portal_scale.get_rect(center=(sx, sy))
+    screen.blit(portal_scale, rect)
 
 
 def drawing_bar(cam, screen, wx, wy, w_px, frac):

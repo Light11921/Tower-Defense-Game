@@ -235,10 +235,10 @@ class Game:
                         self.selected_tile = (col, row)
                         if not self.expansion_mode:
                             self.place(self.selected_kind, col, row)
-                    else:
-                        for kind, r in self.menu_rect.items():
-                            if r.collidepoint(e.pos):
-                                self.selected_kind = kind
+                else:
+                    for kind, r in self.menu_rect.items():
+                        if r.collidepoint(e.pos):
+                            self.selected_kind = kind
 
             self.cam.handle_event(e)
 
@@ -344,8 +344,7 @@ class Game:
             self.menu_imgs,
             config.TOWERS,
             self.selected_kind,
-            self,
-            m,
+            self.money,
         )
 
         if self.selected_tile:
@@ -398,7 +397,9 @@ class Game:
             )
 
         if self.portal:
-            ui.draw_portal(self.cam, self.view, self.portal, self.tiles)
+            ui.draw_portal(
+                self.cam, self.view, self.portal, self.tiles, self.image["spawn"]
+            )
 
         pygame.display.flip()
 
