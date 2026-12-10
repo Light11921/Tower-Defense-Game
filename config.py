@@ -10,7 +10,7 @@ FPS = 100
 
 # -- the dimesion of the hud
 tiles = 30  # -- It is the sall block which divided the eniter screen in block of dimension 30x30 for now it is for grasses
-hud_h = 60
+hud_h = 100
 
 
 # here view_w,view_h are the dimesions of the game visble on the window currently
