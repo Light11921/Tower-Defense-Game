@@ -123,6 +123,9 @@ class Game:
         self.wave_active = False
         self.castle_hp = config.castle_hp
 
+        self.gameover = False
+        self.big_font = pygame.font.Font(None, 90)
+
     def can_build(self, col, row):
         return (
             self.land.contains(col, row)
@@ -156,6 +159,7 @@ class Game:
         }
 
         sides = [s for s, r in rooms.items() if r >= config.portal_min]
+
         if not sides:
             sides = [s for s, r in rooms.items() if r >= 1]
         if not sides:
@@ -182,12 +186,18 @@ class Game:
             if e.type == pygame.QUIT:
                 self.running = False
 
+            elif self.gameover:
+                if e.type == pygame.KEYDOWN and e.key == pygame.K_r:
+                    self.__init__()
+
             elif e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_e:
-                    self.expansion_mode = not self.expansion_mode
+                    self.expansion_mode = not self.expansion_mode  # -- the value of self.expansion was false so after not it becomes true
                     # display an entry in the expansion mode
 
-                elif e.key == pygame.K_n and not self.wave_active:
+                elif (
+                    e.key == pygame.K_n and not self.wave_active
+                ):  # -- if presses and n and self active is false defalut so after not it becomes true
                     p = self.spawn_point()
                     if p:
                         self.portal = portal.Portal(
@@ -226,7 +236,6 @@ class Game:
 
                             self.expansion_mode = False
 
-            # -- there is nothing wrong in it just recommendation
             elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
                 if e.pos[1] < self.height:
                     wx, wy = self.cam.screen_world(*e.pos)
@@ -259,7 +268,10 @@ class Game:
     def update(self, dt):
         self.cam.update(dt)
 
-        if self.portal:
+        if self.gameover:
+            return
+
+        if self.portal:  # -- if self.portal true
             if self.portal.update(dt):
                 self.enemies.append(
                     enemy.Enemy(self.portal.kind, self.portal.x, self.portal.y)
@@ -314,7 +326,11 @@ class Game:
                     else:
                         self.castle_hp -= en.damage
 
-        # wave finished: the portal is gone and no enemies are left
+        if self.castle_hp <= 0:
+            self.castle_hp = 0
+            self.gameover = True
+
+        # -- wave finished: the portal is gone and no enemies are left
         if self.wave_active and not self.portal and not self.enemies:
             self.wave_active = False
             self.wave += 1
@@ -336,6 +352,8 @@ class Game:
             self.ex_number,
             self.wave,
             self.expansion_mode,
+            self.castle_hp,
+            config.castle_hp,
         )
 
         ui.draw_bar_tower(
@@ -400,6 +418,27 @@ class Game:
         if self.portal:
             ui.draw_portal(
                 self.cam, self.view, self.portal, self.tiles, self.image["spawn"]
+            )
+
+        # -- for the gameover when the base hp bcomes 0 in that senario its game over
+        if self.gameover:
+            shade = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+            shade.fill((0, 0, 0, 160))
+            self.view.blit(shade, (0, 0))
+
+            title = self.big_font.render("GAME OVER", True, (235, 70, 70))
+            self.view.blit(
+                title, title.get_rect(center=(self.width // 2, self.height // 2 - 30))
+            )
+
+            info = self.font.render(
+                f"You Survived {self.wave} waves - press R to Restart",
+                True,
+                (235, 235, 235),
+            )
+
+            self.view.blit(
+                info, info.get_rect(center=(self.width // 2, self.height // 2 + 40))
             )
 
         pygame.display.flip()
