@@ -11,6 +11,7 @@ import portal
 import territory
 import Towers
 import ui
+import waves
 
 
 class Game:
@@ -126,6 +127,12 @@ class Game:
         self.gameover = False
         self.big_font = pygame.font.Font(None, 90)
 
+        self.msg_font = pygame.font.Font(None, 48)
+        self.message = ""
+        self.message_color = (220, 20, 60)
+        self.message_time = 0.0
+        self.msg_max = 1.0
+
     def can_build(self, col, row):
         return (
             self.land.contains(col, row)
@@ -180,6 +187,12 @@ class Game:
 
         return (col + 0.5) * self.tiles, (row + 0.5) * self.tiles
 
+    def show_message(self, text, color=(235, 235, 235), secounds=3.0):
+        self.message = text
+        self.message_color = color
+        self.message_time = secounds
+        self.msg_max = secounds
+
     def handle_events(self):
 
         for e in pygame.event.get():
@@ -201,9 +214,12 @@ class Game:
                     p = self.spawn_point()
                     if p:
                         self.portal = portal.Portal(
-                            p[0], p[1], "grunt", 4 + 2 * self.wave
+                            p[0], p[1], waves.wave_kind(self.wave)
                         )
                         self.wave_active = True
+                        self.show_message(
+                            f"Wave  {self.wave + 1} incoming", (250, 205, 60, 2.0)
+                        )
 
                 elif e.key == pygame.K_k:
                     self.enemies.clear()
@@ -268,14 +284,15 @@ class Game:
     def update(self, dt):
         self.cam.update(dt)
 
+        self.message_time = max(self.message_time - dt, 0)
+
         if self.gameover:
             return
 
         if self.portal:  # -- if self.portal true
-            if self.portal.update(dt):
-                self.enemies.append(
-                    enemy.Enemy(self.portal.kind, self.portal.x, self.portal.y)
-                )
+            kind = self.portal.update(dt)
+            if kind:
+                self.enemies.append(enemy.Enemy(kind, self.portal.x, self.portal.y))
             if self.portal.done:
                 self.portal = None
 
@@ -334,8 +351,14 @@ class Game:
         if self.wave_active and not self.portal and not self.enemies:
             self.wave_active = False
             self.wave += 1
+            self.show_message(
+                f"Wave {self.wave} cleared!    +{config.waveland} land    +{config.moneykill} money",
+                (120, 230, 140),
+            )
+
             self.ex_number += config.waveland
             self.money += config.moneykill
+            self.castle_hp = config.castle_hp
 
     def draw(self):
         self.screen.fill((0, 0, 0))
@@ -419,6 +442,18 @@ class Game:
             ui.draw_portal(
                 self.cam, self.view, self.portal, self.tiles, self.image["spawn"]
             )
+
+        if self.message_time > 0:
+            fade = min(1.0, self.message_time / 1.0)
+            text = self.msg_font.render(self.message, True, self.message_color)
+            text.set_alpha(int(255 * fade))
+            panel = pygame.Surface(
+                (text.get_width() + 40, text.get_height() + 20), pygame.SRCALPHA
+            )
+            panel.fill((0, 0, 0, int(150 * fade)))
+            x = self.width // 2 - panel.get_width() // 2
+            self.view.blit(panel, (x, 30))
+            self.view.blit(text, (x + 20, 40))
 
         # -- for the gameover when the base hp bcomes 0 in that senario its game over
         if self.gameover:
