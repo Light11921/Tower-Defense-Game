@@ -66,7 +66,7 @@ ENEMIES = {
     "fast": {
         "hp": 20,
         "speed": 60,
-        "size": 1,
+        "size": 2,
         "damage": 6,
         "attack_rate": 2.0,
         "reward": 20,
@@ -82,7 +82,7 @@ ENEMIES = {
     "boss": {
         "hp": 30,
         "speed": 40,
-        "size": 2,
+        "size": 5,
         "damage": 8,
         "attack_rate": 1.0,
         "reward": 10,
