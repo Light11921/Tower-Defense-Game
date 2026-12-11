@@ -12,6 +12,7 @@ FPS = 100
 tiles = 30  # -- It is the sall block which divided the eniter screen in block of dimension 30x30 for now it is for grasses
 hud_h = 100
 
+DEBUG = False
 
 # here view_w,view_h are the dimesions of the game visble on the window currently
 # -- world_w,world_h are the dimesins of the whole game where everthing is build
@@ -48,10 +49,24 @@ TOWERS = {
     "ice": {"w": 2, "h": 2, "cost": 300, "damage": 15, "range": 8, "rate": 2, "hp": 20},
 }
 
+start_money = 1000
+start_land = 1000
+start_radius = (16, 9)
+castle_hp = 500  # -- hp of the castle
+castle_heal = 150  # -- heals on the bs hp
+
 waveland = 300  # the amount of tiles you get to extend the boudnary
+expand_amount = 5
 moneykill = (
     1000  # -- amount of moeny you get after each round i have to make it per kills
 )
+portal_min = 8  # -- min distnace that a portal can be from the boudany
+portal_max = 12  # -- max distance that a portal can be from the boundary
+aggro_tile = 8  # --  enmeny charges to the towers
+
+sell_refund = 0.6
+upgrade_cost_factor = 0.75
+max_level = 3
 
 # -- dictionary for the info of the enemies
 ENEMIES = {
@@ -89,7 +104,6 @@ ENEMIES = {
     },
 }
 
-aggro_tile = 8  # the tile where all the enemies charge at you -- towers neareast
-castle_hp = 500  # -- hp of the castle
-portal_min = 8  # -- min distnace that a portal can be from the boudany
-portal_max = 12  # -- max distance that a portal can be from the boundary
+tap_threshold = (
+    12  # -- it is threshold for the distinction between what is a tap or a scroll
+)

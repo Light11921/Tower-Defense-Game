@@ -1,3 +1,4 @@
+import asyncio
 import random
 
 import pygame
@@ -9,7 +10,7 @@ import config
 import enemy
 import portal
 import territory
-import Towers
+import towers
 import ui
 import waves
 
@@ -36,9 +37,12 @@ class Game:
         self.view = self.screen.subsurface((0, 0, self.width, self.height))
         self.font = pygame.font.Font(None, 30)
         self.clock = pygame.time.Clock()  # maintain the frame rate trough out the game and also use to decide the enemeis movement it return the time in milisec so divided it by 1000
+
         self.image = (
             assets.load_images()
         )  # list of all the imgaes just use it like slef.images['name of the file']
+        self.sounds = assets.load_sounds()  # -- list of sounds for the game
+        self.sound_on = True
 
         self.bullets = []  # type of bullet
 
@@ -150,7 +154,7 @@ class Game:
     def place(self, kind, col, row):
         s = config.TOWERS[kind]
         if self.money >= s["cost"] and self.can_place(col, row, s["w"], s["h"]):
-            t = Towers.Tower(kind, col, row)
+            t = towers.Tower(kind, col, row)
             self.towers.append(t)
             for tile in t.tiles():
                 self.occupied[tile] = t
