@@ -1,10 +1,7 @@
 import math
 import random
-from pydoc import render_doc
 
 import pygame
-
-import config
 
 # config,height,width are the diesion of the screen of the game window
 # backimage is the grass image in in the samller scale usign transform and scale function we have changed
