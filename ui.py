@@ -20,6 +20,9 @@ def draw_background(cam, screen, world_surface):
         math.ceil(cam.view_h / cam.zoom) + 2,
     ).clip(world_rect)
 
+    if view.w <= 0 or view.h <= 0:
+        return
+
     piece = world_surface.subsurface(view)
     size = (math.ceil(view.w * cam.zoom), math.ceil(view.h * cam.zoom))
     scaled = pygame.transform.scale(piece, size)
@@ -79,9 +82,7 @@ def make_overlay(images, land, world_w, world_h, titles):
     return overlay
 
 
-def draw_hud(
-    screen, font, y, w, h, money, land_points, wave, expansion_mode, base_hp, base_max
-):
+def draw_hud(screen, font, y, w, h, money, land_points, wave, base_hp, base_max):
     pygame.draw.rect(screen, (25, 28, 35), (0, y, w, h))
     pygame.draw.line(screen, (80, 85, 95), (0, y), (w, y), 2)
 
@@ -97,13 +98,8 @@ def draw_hud(
         surf = font.render(text, True, color)
         screen.blit(surf, (x, y + 18))
         x += (
-            surf.get_width() + 30
+            surf.get_width() + 24
         )  # -- gap btw every each information showwn in the hud
-
-    if expansion_mode:
-        msg = "EXPAND : 1 top 2 bottom 3 Right 4 left "
-        sur1 = font.render(msg, True, (225, 225, 225))
-        screen.blit(sur1, (w - sur1.get_width() - 15, y + 62))
 
 
 def draw_tile_highlight(cam, screen, col, row, tiles, color, w=1, h=1):
@@ -114,6 +110,14 @@ def draw_tile_highlight(cam, screen, col, row, tiles, color, w=1, h=1):
     fill.fill((*color, 90))
     screen.blit(fill, (sx, sy))
     pygame.draw.rect(screen, color, (sx, sy, pw, ph), 2)
+
+
+# -- a circle showing how far a tower can shoot
+def draw_range(cam, screen, world_pos, radius_px, color=(255, 255, 255)):
+    sx, sy = cam.world_screen(*world_pos)
+    r = int(radius_px * cam.zoom)
+    if r > 1:
+        pygame.draw.circle(screen, color, (int(sx), int(sy)), r, 2)
 
 
 def draw_portal(cam, screen, p, tiles, imgs):
@@ -156,9 +160,71 @@ def draw_bar_tower(screen, font, rects, imgs, towers, selected, money):
             pygame.draw.rect(screen, (250, 225, 60), r, 3, border_radius=6)
 
 
+def draw_bar(cam, screen, wx, wy, w_px, frac):
+    sx, sy = cam.world_screen(wx, wy)
+
+    w = max(4, int(w_px * cam.zoom))
+    h = max(2, int(4 * cam.zoom))
+
+    pygame.draw.rect(screen, (70, 10, 10), (sx - w / 2, sy, w, h))
+    pygame.draw.rect(screen, (70, 220, 90), (sx - w / 2, sy, w * max(frac, 0), h))
+
+
 def hp_color(frac):
     if frac > 0.6:
         return (70, 220, 90)
     if frac > 0.3:
         return (250, 205, 60)
     return (235, 70, 70)
+
+
+def draw_text(surface, font, text, color, center=None, topleft=None):
+    img = font.render(text, True, color)
+    rect = img.get_rect(center=center) if center else img.get_rect(topleft=topleft)
+    surface.blit(img, rect)
+
+
+def draw_shade(surface, w, h, alpha):
+    shade = pygame.Surface((w, h), pygame.SRCALPHA)
+    shade.fill((0, 0, 0, alpha))
+    surface.blit(shade, (0, 0))
+
+
+def draw_button(surface, font, rect, text, enabled=True, active=False):
+    bg = (62, 68, 86) if enabled else (38, 42, 52)
+    if active:
+        bg = (92, 98, 124)
+    pygame.draw.rect(surface, bg, rect, border_radius=8)
+    if active:
+        pygame.draw.rect(surface, (255, 220, 60), rect, 3, border_radius=8)
+    color = (235, 235, 235) if enabled else (115, 120, 132)
+    draw_text(surface, font, text, color, center=rect.center)
+
+
+def draw_tower_menu(screen, font, rects, imgs, towers, selected, money):
+    for kind, r in rects.items():
+        afford = money >= towers[kind]["cost"]
+        pygame.draw.rect(screen, (45, 50, 62), r, border_radius=6)
+        icon = imgs[kind]
+        icon.set_alpha(255 if afford else 90)
+        screen.blit(icon, (r.x + 7, r.y + 3))
+        color = (250, 205, 60) if afford else (150, 90, 90)
+        label = font.render(str(towers[kind]["cost"]), True, color)
+        screen.blit(label, (r.centerx - label.get_width() // 2, r.bottom - 17))
+        if kind == selected:
+            pygame.draw.rect(screen, (255, 220, 60), r, 3, border_radius=6)
+
+
+def draw_message(surface, font, text, color, w, fade):
+    img = font.render(text, True, color)
+    img.set_alpha(int(255 * fade))
+
+    panel = pygame.Surface(
+        (img.get_width() + 40, img.get_height() + 20), pygame.SRCALPHA
+    )
+    panel.fill((0, 0, 0, int(150 * fade)))
+
+    x = w // 2 - panel.get_width() // 2
+
+    surface.blit(panel, (x, 30))
+    surface.blit(img, (x + 20, 40))
