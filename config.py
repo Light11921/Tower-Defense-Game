@@ -3,8 +3,8 @@ screen_width = 960
 screen_height = 540
 
 # -- the actual dimeniosn of the game
-width_act = 960 * 6
-height_act = 540 * 6
+width_act = 960 * 4
+height_act = 540 * 4
 
 FPS = 100
 
